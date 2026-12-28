@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace PHPWorkerGuard\FrankenPHP\Tests\Runtime;
 
 use PHPUnit\Framework\TestCase;
+use PHPWorkerGuard\TestSupport\DockerServer;
+use PHPWorkerGuard\TestSupport\Response;
 
 /**
  * Four worker threads inside one process, under concurrent requests.
@@ -13,15 +15,15 @@ final class MultipleWorkersTest extends TestCase
 {
     private const WORKERS = 4;
 
-    private static ?FrankenPhpServer $server = null;
+    private static ?DockerServer $server = null;
 
     public static function setUpBeforeClass(): void
     {
-        if (!FrankenPhpServer::isAvailable()) {
+        if (!DockerServer::isAvailable()) {
             self::markTestSkipped('Docker is not available.');
         }
 
-        self::$server = FrankenPhpServer::start(self::WORKERS);
+        self::$server = self::start(self::WORKERS);
     }
 
     public static function tearDownAfterClass(): void
@@ -91,5 +93,16 @@ final class MultipleWorkersTest extends TestCase
         self::assertNotNull(self::$server);
 
         return self::$server->getConcurrently($queries);
+    }
+
+    private static function start(int $workers): DockerServer
+    {
+        $fixtures = '/repo/packages/frankenphp/tests/Fixtures';
+
+        return DockerServer::start('/worker.php', [
+            'SERVER_NAME' => ':80',
+            'SERVER_ROOT' => $fixtures,
+            'FRANKENPHP_CONFIG' => "worker $fixtures/worker.php $workers",
+        ]);
     }
 }

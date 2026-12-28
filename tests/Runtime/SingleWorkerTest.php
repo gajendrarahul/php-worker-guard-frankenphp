@@ -5,21 +5,23 @@ declare(strict_types=1);
 namespace PHPWorkerGuard\FrankenPHP\Tests\Runtime;
 
 use PHPUnit\Framework\TestCase;
+use PHPWorkerGuard\TestSupport\DockerServer;
+use PHPWorkerGuard\TestSupport\Response;
 
 /**
  * One worker thread, so consecutive requests always reach the same worker.
  */
 final class SingleWorkerTest extends TestCase
 {
-    private static ?FrankenPhpServer $server = null;
+    private static ?DockerServer $server = null;
 
     public static function setUpBeforeClass(): void
     {
-        if (!FrankenPhpServer::isAvailable()) {
+        if (!DockerServer::isAvailable()) {
             self::markTestSkipped('Docker is not available.');
         }
 
-        self::$server = FrankenPhpServer::start(workers: 1);
+        self::$server = self::start(1);
     }
 
     public static function tearDownAfterClass(): void
@@ -108,5 +110,16 @@ final class SingleWorkerTest extends TestCase
         self::assertNotNull(self::$server);
 
         return self::$server->get($query);
+    }
+
+    private static function start(int $workers): DockerServer
+    {
+        $fixtures = '/repo/packages/frankenphp/tests/Fixtures';
+
+        return DockerServer::start('/worker.php', [
+            'SERVER_NAME' => ':80',
+            'SERVER_ROOT' => $fixtures,
+            'FRANKENPHP_CONFIG' => "worker $fixtures/worker.php $workers",
+        ]);
     }
 }
