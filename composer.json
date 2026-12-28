@@ -1,0 +1,28 @@
+{
+    "name": "php-worker-guard/frankenphp",
+    "description": "Runs PHP Worker Guard around every request of a FrankenPHP worker.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["frankenphp", "worker", "memory", "memory-leak", "long-running"],
+    "require": {
+        "php": "^8.2",
+        "php-worker-guard/core": "^0.1"
+    },
+    "require-dev": {
+        "ext-curl": "*",
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "PHPWorkerGuard\\FrankenPHP\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "PHPWorkerGuard\\FrankenPHP\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
